@@ -281,18 +281,22 @@ extension GPXParser: XMLParserDelegate {
     }
     
     /// Default XML Parser Delegate callback when characters are found.
+    ///
+    /// `XMLParser` can deliver one element's text in several pieces -- it
+    /// splits at every entity, so `Camp &amp; Lake` arrives as `Camp `, `&`
+    /// and ` Lake`. The pieces are kept as they are and trimmed once, when
+    /// the element ends; trimming each piece lost the spaces around entities.
     public func parser(_ parser: XMLParser, foundCharacters string: String) {
-        let foundString = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let text = stack.last?.text {
-            stack.last?.text = text + foundString
-        } else {
-            stack.last?.text = "" + foundString
-        }
+        stack.last?.text = (stack.last?.text ?? "") + string
     }
     
     /// Default XML Parser Delegate's end element (</element>) callback.
+    ///
+    /// Text that is only whitespace -- the indentation inside an element
+    /// that holds other elements -- is no text, so it reads as `nil`.
     public func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?, qualifiedName qName: String?) {
-        stack.last?.text = stack.last?.text?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = stack.last?.text?.trimmingCharacters(in: .whitespacesAndNewlines)
+        stack.last?.text = text?.isEmpty == false ? text : nil
         
         stack.removeLast()
     }
