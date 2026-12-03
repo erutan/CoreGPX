@@ -76,8 +76,27 @@ final class GPXDateParser {
         components.month = month.pointee
         components.second = second.pointee
         
-        return Self.utcCalendar.date(from: components)
+        guard let date = Self.utcCalendar.date(from: components) else { return nil }
+        let fraction = Self.fractionalSeconds(in: NonNilString)
+        return fraction == 0 ? date : date.addingTimeInterval(fraction)
         #endif
+    }
+
+    /// The fractional seconds of an ISO 8601 time: 0.25 for
+    /// `2024-06-01T10:00:00.25Z`, 0 when there are none. `vsscanf` above stops
+    /// at the `.`; the digits after it are read here by hand, so a file of
+    /// fractional times parses about as fast as one without
+    /// (`ISO8601DateFormatter` is roughly ten times slower per timestamp).
+    static func fractionalSeconds(in string: String) -> TimeInterval {
+        var bytes = string.utf8.makeIterator()
+        while let byte = bytes.next(), byte != UInt8(ascii: ".") {}
+        var numerator: Double = 0
+        var denominator: Double = 1
+        while let byte = bytes.next(), (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte), denominator < 1e9 {
+            numerator = numerator * 10 + Double(byte - UInt8(ascii: "0"))
+            denominator *= 10
+        }
+        return numerator / denominator
     }
 
     /// Parses a year string as native Date type.
