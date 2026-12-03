@@ -28,7 +28,13 @@ let package = Package(
         .testTarget(
             name: "CoreGPXTests",
             dependencies: ["CoreGPX"],
-            path: "Example/Tests"),
+            path: "Example/Tests",
+            exclude: ["Info.plist"],
+            resources: [
+                .copy("GPXTest-TrackPointOnly.gpx"),
+                .copy("GPXTest-DualLinks.gpx"),
+                .copy("wptError.gpx"),
+            ]),
         ]
 )
 
