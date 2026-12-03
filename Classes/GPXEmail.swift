@@ -73,10 +73,10 @@ public final class GPXEmail: GPXElement, Codable {
         let attribute = NSMutableString(string: "")
         
         if let emailID = emailID {
-            attribute.append(" id=\"\(emailID)\"")
+            attribute.append(" id=\"\(emailID.xmlAttributeEscaped)\"")
         }
         if let domain = domain {
-            attribute.append(" domain=\"\(domain)\"")
+            attribute.append(" domain=\"\(domain.xmlAttributeEscaped)\"")
         }
         gpx.appendOpenTag(indentation: indent(forIndentationLevel: indentationLevel), tag: tagName(), attribute: attribute)
     }

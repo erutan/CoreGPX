@@ -73,7 +73,7 @@ open class GPXExtensionsElement: GPXElement, Codable {
         let attribute = NSMutableString(string: "")
         if !attributes.isEmpty {
             for (key, value) in attributes {
-                attribute.append(" \(key)=\"\(value)\"")
+                attribute.append(" \(key)=\"\(value.xmlAttributeEscaped)\"")
             }
             gpx.appendOpenTag(indentation: indent(forIndentationLevel: indentationLevel), tag: tagName(), attribute: attribute)
         }
