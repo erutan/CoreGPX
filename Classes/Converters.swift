@@ -70,13 +70,21 @@ internal final class Convert {
     ///
     /// This method is currently heavily used for generating of GPX files / formatted string, as the native `Date` type must be converted to a `String` first.
     ///
+    /// A time with a fraction of a second is written with milliseconds,
+    /// **"yyyy-MM-ddTHH:mm:ss.SSSZ"**; one without is written as before, so
+    /// whole-second files are unchanged.
     static func toString(from dateTime: Date?) -> String? {
         
         guard let validDate = dateTime else {
             return nil
         }
         
-        return dateFormatter.string(from: validDate)
+        let milliseconds = (validDate.timeIntervalSince1970 * 1000).rounded()
+        let seconds = (milliseconds / 1000).rounded(.down)
+        let fraction = Int(milliseconds - seconds * 1000)
+        let whole = dateFormatter.string(from: Date(timeIntervalSince1970: seconds))
+        guard fraction != 0 else { return whole }
+        return String(whole.dropLast()) + String(format: ".%03dZ", fraction)
     }
     
     /// Immutable year formatter (UTC Time) for consistency within CoreGPX.
