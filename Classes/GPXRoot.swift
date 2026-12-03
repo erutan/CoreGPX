@@ -46,11 +46,18 @@ public final class GPXRoot: GPXElement, Codable {
     /// Link to the GPX v1.1 schema
     private var schema = "http://www.topografix.com/GPX/1/1"
     /// Link to the schema locations. If extended, the extended schema should be added.
-    private var schemaLocation = "http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd"
+    ///
+    /// Read from a parsed file, so a new root can carry the same extension
+    /// schemas.
+    public var schemaLocation = "http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd"
     /// Link to XML schema instance
     private var xsi = "http://www.w3.org/2001/XMLSchema-instance"
     /// For if GPX file is extended, and contains extra attributes on gpx main tag.
-    private var extensionAttributes: [String : String]?
+    ///
+    /// Holds a parsed file's namespace declarations, such as `xmlns:gpxx`.
+    /// A new root writing that file's extensions needs the same ones, or its
+    /// prefixed extension elements are undeclared.
+    public var extensionAttributes: [String : String]?
     
     
     
