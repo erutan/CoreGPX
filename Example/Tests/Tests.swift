@@ -15,7 +15,13 @@ class CoreGPX_Tests: XCTestCase {
     
     override func setUp() {
         super.setUp()
+        // SwiftPM copies the fixtures into the target's resource bundle; the
+        // example Xcode project copies them into the test bundle itself.
+        #if SWIFT_PACKAGE
+        let bundle = Bundle.module
+        #else
         let bundle = Bundle(for: type(of: self))
+        #endif
         let url = bundle.url(forResource: "GPXTest-TrackPointOnly", withExtension: "gpx")!
         let wptError = bundle.url(forResource: "wptError", withExtension: "gpx")!
         let path = bundle.path(forResource: "GPXTest-TrackPointOnly", ofType: "gpx")!
@@ -293,8 +299,15 @@ class CoreGPX_Tests: XCTestCase {
             }
             
             print("data: \(stringData)")
-            
-            XCTAssertEqual(stringData, "{\"link\":[],\"lat\":35.675032000000002,\"lon\":139.722148,\"ele\":31.098351999999998,\"time\":565148938}", "testEncoding: Data encoding passed")
+
+            // Compare what was encoded, not its spelling: JSONEncoder's key
+            // order and float formatting differ between platforms and releases.
+            let decoded = try JSONDecoder().decode(GPXTrackPoint.self, from: data)
+            XCTAssertEqual(decoded.latitude, 35.675032, "testEncoding: latitude")
+            XCTAssertEqual(decoded.longitude, 139.722148, "testEncoding: longitude")
+            XCTAssertEqual(decoded.elevation, 31.098352, "testEncoding: elevation")
+            XCTAssertEqual(decoded.time, Date(timeIntervalSinceReferenceDate: 565148938), "testEncoding: time")
+            XCTAssertEqual(decoded.links.count, 0, "testEncoding: links")
         }
         catch {
             XCTAssert(false, "testEncoding: Failed to serialize trackpoint as Data")
