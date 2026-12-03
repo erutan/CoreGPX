@@ -104,7 +104,7 @@ public final class GPXLink: GPXElement, Codable {
         let attribute = NSMutableString(string: "")
         
         if let href = href {
-            attribute.append(" href=\"\(href)\"")
+            attribute.append(" href=\"\(href.xmlAttributeEscaped)\"")
         }
         gpx.appendOpenTag(indentation: indent(forIndentationLevel: indentationLevel), tag: tagName(), attribute: attribute)
     }

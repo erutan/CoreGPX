@@ -185,10 +185,10 @@ public final class GPXLegacyRoot: GPXElement, GPXRootElement {
         
         attribute.append(" xmlns:xsi=\"\(self.xsi)\"")
         attribute.append(" xmlns=\"\(self.schema)\"")
-        attribute.append(" xsi:schemaLocation=\"\(self.schemaLocation)\"")
+        attribute.append(" xsi:schemaLocation=\"\(self.schemaLocation.xmlAttributeEscaped)\"")
         
         attribute.append(" version=\"\(version.rawValue)\"")
-        attribute.append(" creator=\"\(creator)\"")
+        attribute.append(" creator=\"\(creator.xmlAttributeEscaped)\"")
         
         gpx.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n")
         

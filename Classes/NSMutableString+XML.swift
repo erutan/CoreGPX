@@ -44,3 +44,17 @@ extension NSMutableString {
         self.append(" \(attribution)=\"\(value)\"")
     }
 }
+
+extension String {
+
+    /// The string as an XML attribute value inside double quotes: `&`, `<`,
+    /// `>`, `"` and `'` become entities. An unescaped `&` (a URL's query
+    /// string, a name like "Rock & Roll") makes the whole file malformed.
+    var xmlAttributeEscaped: String {
+        self.replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+            .replacingOccurrences(of: "'", with: "&apos;")
+    }
+}

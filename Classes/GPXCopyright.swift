@@ -81,7 +81,7 @@ public final class GPXCopyright: GPXElement, Codable {
         let attribute = NSMutableString(string: "")
         
         if let author = author {
-            attribute.append(" author=\"\(author)\"")
+            attribute.append(" author=\"\(author.xmlAttributeEscaped)\"")
         }
         
         gpx.appendOpenTag(indentation: indent(forIndentationLevel: indentationLevel), tag: tagName(), attribute: attribute)

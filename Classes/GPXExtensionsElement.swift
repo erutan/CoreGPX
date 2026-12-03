@@ -69,19 +69,30 @@ open class GPXExtensionsElement: GPXElement, Codable {
         return name
     }
     
+    /// An element holding text and no elements is written on one line,
+    /// `<name attributes>text</name>`; any other is an open tag, its
+    /// children and a close tag. Text beside child elements is kept as CDATA.
+    private var writesInline: Bool {
+        children.isEmpty && !(text ?? "").isEmpty
+    }
+
+    private var attributeList: String? {
+        guard !attributes.isEmpty else { return nil }
+        return attributes
+            .map { "\($0.key)=\"\($0.value.xmlAttributeEscaped)\"" }
+            .joined(separator: " ")
+    }
+
     override func addOpenTag(toGPX gpx: NSMutableString, indentationLevel: Int) {
-        let attribute = NSMutableString(string: "")
-        if !attributes.isEmpty {
-            for (key, value) in attributes {
-                attribute.append(" \(key)=\"\(value)\"")
-            }
-            gpx.appendOpenTag(indentation: indent(forIndentationLevel: indentationLevel), tag: tagName(), attribute: attribute)
+        if writesInline {
+            self.addProperty(forValue: text, gpx: gpx, tagName: tagName(), indentationLevel: indentationLevel, attribute: attributeList)
+            return
         }
-        else if let text = text {
-            self.addProperty(forValue: text, gpx: gpx, tagName: tagName(), indentationLevel: indentationLevel)
-        }
-        else {
-            super.addOpenTag(toGPX: gpx, indentationLevel: indentationLevel)
+        let attribute = NSMutableString(string: attributeList.map { " " + $0 } ?? "")
+        gpx.appendOpenTag(indentation: indent(forIndentationLevel: indentationLevel), tag: tagName(), attribute: attribute)
+        if let text = text, !text.isEmpty {
+            let cdata = text.replacingOccurrences(of: "]]>", with: "]]]]><![CDATA[>")
+            gpx.append("\(indent(forIndentationLevel: indentationLevel + 1))<![CDATA[\(cdata)]]>\r\n")
         }
     }
     
@@ -95,7 +106,7 @@ open class GPXExtensionsElement: GPXElement, Codable {
     }
     
     override func addCloseTag(toGPX gpx: NSMutableString, indentationLevel: Int) {
-        if text == nil {
+        if !writesInline {
             gpx.appendCloseTag(indentation: indent(forIndentationLevel: indentationLevel), tag: tagName())
         }
     }

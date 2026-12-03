@@ -332,17 +332,17 @@ public final class GPXRoot: GPXElement, Codable {
         // for extensions attributes to be appended.
         if let extensionAttributes = self.extensionAttributes {
             for attributeKey in extensionAttributes.keys {
-                attribute.append(" \(attributeKey)=\"\(extensionAttributes[attributeKey] ?? "Data is invalid")\"")
+                attribute.append(" \(attributeKey)=\"\((extensionAttributes[attributeKey] ?? "Data is invalid").xmlAttributeEscaped)\"")
             }
         }
         
-        attribute.append(" xsi:schemaLocation=\"\(self.schemaLocation)\"")
+        attribute.append(" xsi:schemaLocation=\"\(self.schemaLocation.xmlAttributeEscaped)\"")
         
         attribute.append(" version=\"\(version)\"")
         
         
         if let creator = self.creator {
-            attribute.append(" creator=\"\(creator)\"")
+            attribute.append(" creator=\"\(creator.xmlAttributeEscaped)\"")
         }
         
         gpx.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n")
