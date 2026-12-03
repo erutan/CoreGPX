@@ -281,7 +281,7 @@ public class GPXWaypoint: GPXElement, GPXWaypointProtocol, Codable {
             case "vdop":        self.verticalDilution = Convert.toDouble(from: child.text)
             case "pdop":        self.positionDilution = Convert.toDouble(from: child.text)
             case "dgpsid":      self.DGPSid = Convert.toInt(from: child.text)
-            case "ageofdgpsid": self.ageofDGPSData = Convert.toDouble(from: child.text)
+            case "ageofdgpsdata": self.ageofDGPSData = Convert.toDouble(from: child.text)
             case "extensions":  self.extensions = GPXExtensions(raw: child)
             default: continue
             }
